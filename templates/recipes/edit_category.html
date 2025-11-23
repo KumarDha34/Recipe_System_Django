@@ -1,0 +1,56 @@
+{% extends 'admin_dashboard.html' %}
+{% load widget_tweaks %}
+{% block content %}
+
+<div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-lg p-8 mt-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-6 border-b pb-4">
+    <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+      ✏️ Edit Category
+    </h2>
+    <a href="{% url 'category_list' %}" 
+       class="text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition flex items-center gap-1">
+      ← Back
+    </a>
+  </div>
+
+  <!-- Form -->
+  <form method="post" class="space-y-6">
+    {% csrf_token %}
+    <div class="grid gap-6">
+
+      <!-- Name -->
+      <div>
+        <label for="id_name" class="block text-sm font-semibold text-gray-700">Category Name</label>
+        {{ form.name|add_class:"w-full mt-2 border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" }}
+        {% if form.name.errors %}
+          <p class="text-sm text-red-600 mt-1">{{ form.name.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label for="id_description" class="block text-sm font-semibold text-gray-700">Description</label>
+        {{ form.description|add_class:"w-full mt-2 border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" }}
+        {% if form.description.errors %}
+          <p class="text-sm text-red-600 mt-1">{{ form.description.errors.0 }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex items-center justify-end gap-4 mt-8">
+      <a href="{% url 'category_list' %}" 
+         class="px-5 py-2.5 text-sm font-medium text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition">
+        Cancel
+      </a>
+      <button type="submit" 
+              class="px-6 py-2.5 bg-indigo-600 text-white font-semibold rounded-lg shadow hover:bg-indigo-700 transition flex items-center gap-2">
+        💾 Update
+      </button>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

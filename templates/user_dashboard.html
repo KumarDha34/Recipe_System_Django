@@ -1,0 +1,135 @@
+{% extends "landing.html" %}
+{% block title %}User Dashboard - Recipe System{% endblock %}
+
+{% block content %}
+<!-- 🌈 Hero Section -->
+<section class="relative bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-2xl shadow-xl p-8 mb-10">
+  <div class="flex flex-col md:flex-row justify-between items-center">
+    <div>
+      <h1 class="text-3xl md:text-4xl font-bold mb-2">👋 Welcome back, {{ user.username }}</h1>
+      <p class="text-sm md:text-base opacity-90">Ready to cook something amazing today?</p>
+    </div>
+    <a href="{% url 'browse_recipes' %}"
+       class="mt-4 md:mt-0 bg-white text-orange-600 font-semibold px-5 py-2 rounded-xl shadow hover:bg-orange-100 transition">
+       🍳 Explore New Recipes
+    </a>
+  </div>
+</section>
+
+<!-- 📊 Quick Stats -->
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5 mb-10">
+  <div class="bg-white rounded-2xl shadow-md p-5 text-center hover:scale-105 transition">
+    <h2 class="text-4xl font-bold text-orange-600">{{ total_favorites }}</h2>
+    <p class="text-gray-600 text-sm">Favorite Recipes</p>
+  </div>
+  <div class="bg-white rounded-2xl shadow-md p-5 text-center hover:scale-105 transition">
+    <h2 class="text-4xl font-bold text-green-600">{{ total_reviews }}</h2>
+    <p class="text-gray-600 text-sm">Reviews Written</p>
+  </div>
+  <div class="bg-white rounded-2xl shadow-md p-5 text-center hover:scale-105 transition">
+    <h2 class="text-4xl font-bold text-blue-600">{{ trending|length }}</h2>
+    <p class="text-gray-600 text-sm">Trending Recipes</p>
+  </div>
+  <div class="bg-white rounded-2xl shadow-md p-5 text-center hover:scale-105 transition">
+    <h2 class="text-xl font-bold text-yellow-600">{{ user.date_joined|date:"M d, Y" }}</h2>
+    <p class="text-gray-600 text-sm">Member Since</p>
+  </div>
+</div>
+
+<!-- 📈 Engagement Summary Chart (Optional) -->
+<div class="bg-white rounded-2xl shadow-md p-6 mb-10">
+  <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 text-gray-800">
+    <i class="fas fa-chart-line text-indigo-600"></i> Your Engagement Overview
+  </h2>
+  <canvas id="engagementChart" class="w-full h-56"></canvas>
+</div>
+
+<!-- ❤️ Recent Favorites -->
+<div class="bg-white rounded-2xl shadow-md p-6 mb-10">
+  <h2 class="text-xl font-semibold mb-4 flex items-center gap-2 text-pink-600">
+    <i class="fas fa-heart"></i> Your Recent Favorites
+  </h2>
+  {% if recent_favorites %}
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+    {% for recipe in recent_favorites %}
+    <div class="border rounded-xl overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-1 transition">
+      <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}" class="h-40 w-full object-cover">
+      <div class="p-3">
+        <h3 class="font-semibold text-gray-800">{{ recipe.title }}</h3>
+        <p class="text-yellow-500 text-sm">⭐ {{ recipe.average_rating }}/5</p>
+        <a href="{% url 'recipe_detail' recipe.id %}" 
+           class="text-orange-600 text-sm hover:underline font-medium">View Recipe →</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-gray-500 text-center">You haven’t favorited any recipes yet. Start exploring!</p>
+  {% endif %}
+</div>
+
+<!-- 💬 Recent Reviews -->
+<div class="bg-white rounded-2xl shadow-md p-6 mb-10">
+  <h2 class="text-xl font-semibold mb-4 flex items-center gap-2 text-green-600">
+    <i class="fas fa-comment"></i> Your Recent Reviews
+  </h2>
+  {% if recent_reviews %}
+  <ul class="space-y-3">
+    {% for review in recent_reviews %}
+    <li class="border-b pb-3">
+      <strong class="text-gray-800">{{ review.recipe.title }}</strong>
+      <p class="text-sm text-gray-600">⭐ {{ review.rating }}/5 — "{{ review.comment|default:"(No comment)" }}"</p>
+      <a href="{% url 'recipe_detail' review.recipe.id %}" class="text-blue-600 text-xs hover:underline">View Recipe →</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-gray-500 text-center">No reviews yet. Share your experience!</p>
+  {% endif %}
+</div>
+
+<!-- 🔥 Trending Recipes -->
+<div class="bg-white rounded-2xl shadow-md p-6">
+  <h2 class="text-xl font-semibold mb-4 flex items-center gap-2 text-red-600">
+    <i class="fas fa-fire"></i> Trending Now
+  </h2>
+  {% if trending %}
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+    {% for recipe in trending %}
+    <a href="{% url 'recipe_detail' recipe.id %}" 
+       class="block border rounded-xl overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-1 transition">
+      <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}" class="h-32 w-full object-cover">
+      <div class="p-3">
+        <h3 class="font-semibold text-gray-800 truncate">{{ recipe.title }}</h3>
+        <p class="text-yellow-500 text-sm">⭐ {{ recipe.average_rating }}/5</p>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-gray-500 text-center">No trending recipes available right now.</p>
+  {% endif %}
+</div>
+
+<!-- JS for engagement chart -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const ctx = document.getElementById('engagementChart').getContext('2d');
+  const chart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Favorites', 'Reviews', 'Trending'],
+      datasets: [{
+        label: 'Your Activity',
+        data: [{{ total_favorites }}, {{ total_reviews }}, {{ trending|length }}],
+        backgroundColor: ['#f97316', '#22c55e', '#3b82f6']
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+</script>
+{% endblock %}

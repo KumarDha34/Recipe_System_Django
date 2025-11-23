@@ -1,0 +1,350 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}RecipeHub - Recipe Management System{% endblock %}</title>
+
+  <!-- TailwindCSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <!-- Animate.css -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .gradient-bg {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+      background-size: 300% 300%;
+      animation: gradientMove 8s ease infinite;
+    }
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    /* Parallax effect */
+    .parallax {
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      background-size: cover;
+    }
+    /* Back to top button */
+    #back-to-top {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    #back-to-top.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    /* Smooth scroll offset */
+    .scroll-offset {
+      scroll-margin-top: 80px;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900 transition-colors duration-300">
+
+  <!-- Navbar -->
+  <nav class="bg-white/90 backdrop-blur-md fixed w-full z-50 shadow-lg" aria-label="Primary Navigation">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <!-- Logo -->
+      <a href="{% url 'landing' %}" class="text-2xl font-bold text-indigo-600 flex items-center gap-1" aria-label="RecipeHub Home">
+        Recipe<span class="text-pink-500">Hub</span>
+      </a>
+
+      <!-- Links (desktop) -->
+      <div class="hidden md:flex space-x-8 font-medium text-gray-700">
+  <!-- Always visible (public) links -->
+  <a href="{% url 'landing' %}" class="hover:text-indigo-600 focus:text-indigo-600 focus:outline-none">Home</a>
+  <a href="#features" class="hover:text-indigo-600 focus:text-indigo-600 focus:outline-none">Features</a>
+  <a href="#preview" class="hover:text-indigo-600 focus:text-indigo-600 focus:outline-none">Preview</a>
+  <a href="#testimonials" class="hover:text-indigo-600 focus:text-indigo-600 focus:outline-none">Testimonials</a>
+  <a href="#faq" class="hover:text-indigo-600 focus:text-indigo-600 focus:outline-none">FAQ</a>
+  <a href="#about" class="hover:text-indigo-600 focus:text-indigo-600 focus:outline-none">About</a>
+
+  {% if user.is_authenticated %}
+      {% if user.role == "user" %}
+        <!-- User functionality -->
+        <a href="{% url 'browse_recipes' %}" class="hover:text-indigo-600 focus:text-indigo-600 focus:outline-none">Browse Recipes</a>
+        <a href="{% url 'favorites_list' %}" class="hover:text-indigo-600 focus:text-indigo-600 focus:outline-none">My Favorites</a>
+        <a href="#" class="hover:text-indigo-600 focus:text-indigo-600 focus:outline-none">My Profile</a>
+        <a href="{% url 'logout' %}" class="hover:text-red-500 focus:text-red-500 focus:outline-none">Logout</a>
+      {% elif user.role == "contributors" %}
+        <!-- Contributor functionality -->
+        <a href="{% url 'add_recipe' %}" class="hover:text-indigo-600 focus:text-indigo-600 focus:outline-none">Add Recipe</a>
+        <a href="{% url 'my_recipes' %}" class="hover:text-indigo-600 focus:text-indigo-600 focus:outline-none">My Recipes</a>
+        <a href="{% url 'logout' %}" class="hover:text-red-500 focus:text-red-500 focus:outline-none">Logout</a>
+      {% endif %}
+  {% else %}
+      <!-- Guest (not logged in) -->
+      <a href="{% url 'login' %}" class="hover:text-indigo-600 focus:text-indigo-600 focus:outline-none">Login</a>
+      <a href="{% url 'signup' %}" class="hover:text-indigo-600 focus:text-indigo-600 focus:outline-none">Signup</a>
+  {% endif %}
+</div>
+
+
+      <!-- Dark Mode Toggle -->
+      <button id="dark-mode-toggle" class="md:ml-4 text-xl focus:outline-none" aria-label="Toggle dark mode">
+        <i class="fas fa-moon"></i>
+      </button>
+
+      <!-- Hamburger (mobile) -->
+      <button id="menu-toggle" class="md:hidden text-2xl focus:outline-none ml-2" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-menu">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white px-6 py-4 space-y-4 border-t border-gray-200" role="menu" aria-label="Mobile Navigation">
+      <a href="{% url 'landing' %}" class="block hover:text-indigo-600 focus:text-indigo-600 focus:outline-none" role="menuitem">Home</a>
+      <a href="#features" class="block hover:text-indigo-600 focus:text-indigo-600 focus:outline-none" role="menuitem">Features</a>
+      <a href="#preview" class="block hover:text-indigo-600 focus:text-indigo-600 focus:outline-none" role="menuitem">Preview</a>
+      <a href="#testimonials" class="block hover:text-indigo-600 focus:text-indigo-600 focus:outline-none" role="menuitem">Testimonials</a>
+      <a href="#faq" class="block hover:text-indigo-600 focus:text-indigo-600 focus:outline-none" role="menuitem">FAQ</a>
+      <a href="#about" class="block hover:text-indigo-600 focus:text-indigo-600 focus:outline-none" role="menuitem">About</a>
+      <a href="#contact" class="block hover:text-indigo-600 focus:text-indigo-600 focus:outline-none" role="menuitem">Contact</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'logout' %}" class="block text-red-500 hover:text-red-600 focus:text-red-600 focus:outline-none" role="menuitem">Logout</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="block hover:text-indigo-600 focus:text-indigo-600 focus:outline-none" role="menuitem">Login</a>
+        <a href="{% url 'signup' %}" class="block hover:text-indigo-600 focus:text-indigo-600 focus:outline-none" role="menuitem">Signup</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <!-- Back to Top Button -->
+  <button id="back-to-top" class="fixed bottom-8 right-8 bg-indigo-600 text-white p-3 rounded-full shadow-lg hover:bg-indigo-700 focus:outline-none z-40">
+    <i class="fas fa-arrow-up"></i>
+  </button>
+
+  <!-- Main Content -->
+  <main class="pt-20">
+    {% block content %}
+    <!-- Hero Section -->
+    <header class="gradient-bg text-white h-screen flex items-center justify-center px-6 relative parallax" style="background-image: url(https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c9a019fb-7051-40ec-8181-21c6826d19c9.png); background-position: center;" id="home">
+      <div class="text-center animate__animated animate__fadeInUp max-w-3xl parallax-content">
+        <h1 class="text-6xl font-extrabold mb-6 leading-tight">Discover, Organize & Share Recipes Smarter</h1>
+        <p class="text-lg mb-8">The modern recipe management system for food lovers, chefs, and creators. Built for today’s digital kitchen with AI-powered suggestions and real-time collaboration.</p>
+        <div class="flex justify-center space-x-4">
+          <a href="#features" class="px-8 py-4 bg-white text-indigo-600 font-semibold rounded-xl shadow hover:bg-gray-200 transition">Explore Features</a>
+          {% if user.is_authenticated %}
+          {% else %}
+          <a href="{% url 'signup' %}" class="px-8 py-4 bg-transparent border border-white text-white font-semibold rounded-xl hover:bg-white hover:text-indigo-600 transition">Sign Up Free</a>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+
+    <!-- Features Section -->
+    <section id="features" class="max-w-7xl mx-auto px-6 py-20 scroll-offset" aria-labelledby="features-title">
+      <h2 id="features-title" class="text-4xl font-extrabold text-center text-indigo-700 mb-12 animate__animated animate__fadeIn">Features</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+        <div class="bg-white rounded-xl shadow-lg p-8 text-center hover:shadow-indigo-400 transition animate__animated animate__zoomIn" tabindex="0">
+          <i class="fas fa-folder-open text-indigo-600 text-5xl mb-4"></i>
+          <h3 class="text-xl font-semibold mb-2">Organize Recipes</h3>
+          <p class="text-gray-600">Easily categorize and store your recipes with advanced tags, ingredients, and step-by-step instructions enhanced with timer reminders.</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-8 text-center hover:shadow-indigo-400 transition animate__animated animate__zoomIn" tabindex="0">
+          <i class="fas fa-calendar-check text-indigo-600 text-5xl mb-4"></i>
+          <h3 class="text-xl font-semibold mb-2">Meal Planning AI</h3>
+          <p class="text-gray-600">AI-powered meal suggestions, nutritional tracking, and automatic shopping lists tailored to your dietary preferences.</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-8 text-center hover:shadow-indigo-400 transition animate__animated animate__zoomIn" tabindex="0">
+          <i class="fas fa-share-alt text-indigo-600 text-5xl mb-4"></i>
+          <h3 class="text-xl font-semibold mb-2">Collaborative Sharing</h3>
+          <p class="text-gray-600">Share recipes instantly with friends, collaborate on meal ideas, and join a vibrant community of food enthusiasts.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Preview Section -->
+    <section id="preview" class="bg-indigo-50 py-20 px-6 parallax preview-bg">
+      <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/1815a51c-e3b6-43d1-92b4-8a476eecc0ff.png" alt="High-resolution screenshot of RecipeHub's intuitive dashboard displaying recipe categories, meal planner, shopping list generator, and user-friendly interface with modern icons and clean layout" class="rounded-lg shadow-lg" loading="lazy" />
+        
+        <div class="animate__animated animate__fadeInRight">
+          <h3 class="text-2xl font-semibold mb-4">Intuitive Dashboard</h3>
+          <p class="text-gray-700 mb-6">Manage your recipes, meal plans, and shopping lists all from one sleek, customizable dashboard with drag-and-drop functionality.</p>
+          
+          {% if user.is_authenticated %}
+            {% if user.role == "user" %}
+              <a href="{% url 'user_dashboard' %}" class="inline-block px-6 py-3 bg-indigo-600 text-white rounded-lg shadow hover:bg-indigo-700 transition">Go to Dashboard</a>
+            {% elif user.role == "contributors" %}
+              <a href="{% url 'contributor_dashboard' %}" class="inline-block px-6 py-3 bg-indigo-600 text-white rounded-lg shadow hover:bg-indigo-700 transition">Go to Dashboard</a>
+            {% elif user.role == "admin" %}
+              <a href="{% url 'admin_dashboard' %}" class="inline-block px-6 py-3 bg-indigo-600 text-white rounded-lg shadow hover:bg-indigo-700 transition">Go to Dashboard</a>
+            {% endif %}
+          {% else %}
+            <a href="{% url 'signup' %}" class="inline-block px-6 py-3 bg-indigo-600 text-white rounded-lg shadow hover:bg-indigo-700 transition">Get Started</a>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="max-w-7xl mx-auto px-6 py-20 scroll-offset bg-gray-100" aria-labelledby="testimonials-title">
+      <h2 id="testimonials-title" class="text-4xl font-extrabold text-center text-indigo-700 mb-12 animate__animated animate__fadeIn">What Our Users Say</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+        <div class="bg-white rounded-xl shadow-lg p-8 animate__animated animate__slideInLeft">
+          <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/ecf51129-8e03-4f1b-89e4-d5addac210c1.png" alt="Profile photo of Sarah Chen, a professional chef in a white chef uniform, smiling confidently in a modern kitchen setting" class="w-12 h-12 rounded-full mb-4" />
+          <blockquote class="text-gray-600 mb-4">"RecipeHub transformed my kitchen workflow. The AI meal planner is a game-changer for busy chefs like me!"</blockquote>
+          <cite class="font-semibold">- Sarah Chen, Professional Chef</cite>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-8 animate__animated animate__slideInUp">
+          <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c32f935a-0c47-4c7f-bcc5-fbaa301481b6.png" alt="Profile photo of Michael Rodriguez, a home cook with glasses, standing in his cozy kitchen with cooking utensils" class="w-12 h-12 rounded-full mb-4" />
+          <blockquote class="text-gray-600 mb-4">"Finally found a way to organize all my family recipes. The collaborative features are fantastic!"</blockquote>
+          <cite class="font-semibold">- Michael Rodriguez, Home Cook</cite>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-8 animate__animated animate__slideInRight">
+          <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/a1f3920c-f633-4047-8a57-f6c86bbd483d.png" alt="Profile photo of Emma Thompson, a nutritionist in professional attire, at her office desk with health-related books" class="w-12 h-12 rounded-full mb-4" />
+          <blockquote class="text-gray-600 mb-4">"The nutritional tracking feature helps my clients maintain healthy eating habits."</blockquote>
+          <cite class="font-semibold">- Emma Thompson, Nutritionist</cite>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="max-w-4xl mx-auto px-6 py-20 scroll-offset" aria-labelledby="faq-title">
+      <h2 id="faq-title" class="text-4xl font-extrabold text-center text-indigo-700 mb-12 animate__animated animate__fadeIn">Frequently Asked Questions</h2>
+      <div class="space-y-4">
+        <div class="bg-white rounded-lg shadow p-6">
+          <button class="w-full text-left font-semibold text-indigo-700 flex justify-between items-center faq-question">
+            How does the AI meal planner work?
+            <i class="fas fa-chevron-down transition-transform"></i>
+          </button>
+          <div class="faq-answer hidden mt-4 text-gray-600">
+            Our AI analyzes your preferences, dietary requirements, and available ingredients to suggest personalized meal plans and recipes.
+          </div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-6">
+          <button class="w-full text-left font-semibold text-indigo-700 flex justify-between items-center faq-question">
+            Can I collaborate with others on recipes?
+            <i class="fas fa-chevron-down transition-transform"></i>
+          </button>
+          <div class="faq-answer hidden mt-4 text-gray-600">
+            Absolutely! Share recipes with family and friends, allow edits, and create cooking teams for group meal planning.
+          </div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-6">
+          <button class="w-full text-left font-semibold text-indigo-700 flex justify-between items-center faq-question">
+            Is my data secure?
+            <i class="fas fa-chevron-down transition-transform"></i>
+          </button>
+          <div class="faq-answer hidden mt-4 text-gray-600">
+            We use industry-standard encryption and privacy measures to protect your recipes and personal information.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="max-w-7xl mx-auto px-6 py-20 scroll-offset" aria-labelledby="about-title">
+      <h2 id="about-title" class="text-4xl font-extrabold text-center text-indigo-700 mb-12 animate__animated animate__fadeIn">About RecipeHub</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/156f6d1b-cd93-49d1-9476-f89d00105e5b.png" alt="Diverse group of people cooking together in a bright, modern kitchen, laughing and enjoying the culinary experience with various ingredients on countertops" class="rounded-lg shadow-lg" loading="lazy" />
+        <div class="animate__animated animate__fadeInRight">
+          <p class="text-gray-700 mb-6">RecipeHub is designed to simplify your cooking experience. Whether you want to keep your family recipes organized or discover new culinary inspirations, our platform has you covered with cutting-edge features.</p>
+          <p class="text-gray-700">Powered by AI and built for modern kitchens, managing your recipes has never been easier or more enjoyable.</p>
+        </div>
+      </div>
+    </section>
+    {% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-gray-400 py-10 mt-12">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center">
+      <div class="mb-4 md:mb-0">
+        <p>© {% now "Y" %} RecipeHub. All rights reserved.</p>
+        <p class="mt-2">Built with ❤️ for food lovers everywhere.</p>
+      </div>
+      <div class="flex space-x-5">
+        <a href="#" class="hover:text-white" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+        <a href="#" class="hover:text-white" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+        <a href="#" class="hover:text-white" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="hover:text-white" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Advanced JavaScript -->
+  <script>
+    // Dark Mode Toggle
+    const darkModeToggle = document.getElementById('dark-mode-toggle');
+    const body = document.body;
+    darkModeToggle.addEventListener('click', () => {
+      body.classList.toggle('dark');
+      darkModeToggle.querySelector('i').classList.toggle('fa-moon');
+      darkModeToggle.querySelector('i').classList.toggle('fa-sun');
+    });
+
+    // Mobile Menu Toggle
+    const menuToggle = document.getElementById('menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    menuToggle.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.contains('hidden');
+      mobileMenu.classList.toggle('hidden');
+      menuToggle.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+    });
+
+    // Smooth Scroll with Offset
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (!mobileMenu.classList.contains('hidden')) {
+            mobileMenu.classList.add('hidden');
+            menuToggle.setAttribute('aria-expanded', 'false');
+          }
+        }
+      });
+    });
+
+    // Back to Top Button
+    const backToTopBtn = document.getElementById('back-to-top');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) {
+        backToTopBtn.classList.add('show');
+      } else {
+        backToTopBtn.classList.remove('show');
+      }
+    });
+    backToTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // FAQ Accordion
+    document.querySelectorAll('.faq-question').forEach(button => {
+      button.addEventListener('click', () => {
+        const answer = button.nextElementSibling;
+        const icon = button.querySelector('i');
+        answer.classList.toggle('hidden');
+        icon.classList.toggle('fa-chevron-down');
+        icon.classList.toggle('fa-chevron-up');
+      });
+    });
+
+    // Animate on Scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate__fadeInUp');
+        }
+      });
+    });
+    document.querySelectorAll('.animate__animated').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
+</content>
+</create_file>

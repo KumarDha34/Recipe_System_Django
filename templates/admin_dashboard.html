@@ -1,0 +1,323 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-gray-100">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RecipeMaster Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <style>
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background-color: rgba(100, 116, 139, 0.5);
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body class="h-full font-sans">
+    <div class="flex h-screen overflow-hidden">
+      <!-- Sidebar -->
+      <aside class="flex flex-col w-64 bg-white border-r border-gray-200 overflow-y-auto">
+        <div class="flex items-center justify-center h-16 border-b border-gray-200">
+          <h1 class="text-2xl font-bold text-indigo-600">RecipeMaster</h1>
+        </div>
+        <nav class="flex-1 px-4 py-6 space-y-2">
+          <a
+            href="{% url 'admin_dashboard' %}"
+            class="flex items-center gap-3 px-3 py-2 rounded-md bg-indigo-100 text-indigo-700 font-semibold"
+          >
+            <i class="fas fa-tachometer-alt"></i> Dashboard
+          </a>
+          <a
+            href="{% url 'manage_recipes' %}"
+            class="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-indigo-50 hover:text-indigo-700 transition"
+          >
+            <i class="fas fa-book-open"></i> Recipes
+          </a>
+          <a
+            href="{% url 'user_list' %}"
+            class="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-indigo-50 hover:text-indigo-700 transition"
+          >
+            <i class="fas fa-users"></i> Users
+          </a>
+          <a
+            href="{% url 'category_list' %}"
+            class="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-indigo-50 hover:text-indigo-700 transition"
+          >
+            <i class="fas fa-tags"></i> Categories
+          </a>
+          <a
+            href="{% url 'admin_settings' %}"
+            class="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-indigo-50 hover:text-indigo-700 transition"
+          >
+            <i class="fas fa-cog"></i> Settings
+          </a>
+          <a
+            href="{% url 'logout' %}"
+            class="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-indigo-50 hover:text-indigo-700 transition"
+          >
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </a>
+        </nav>
+      </aside>
+      <!-- Main Content -->
+      <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Header -->
+        <header
+          class="flex items-center justify-between bg-white border-b border-gray-200 px-6 py-4"
+        >
+          <h2 class="text-xl font-semibold text-gray-900">
+            Dashboard Overview
+          </h2>
+          <div class="flex items-center space-x-4">
+            <!-- Profile Section -->
+            <div class="flex items-center space-x-3">
+              {% if request.user.profile_picture %}
+              <img
+                src="{{ request.user.profile_picture.url }}"
+                alt="Admin avatar"
+                class="w-10 h-10 rounded-full object-cover border border-gray-300"
+              />
+              {% else %}
+              <img
+                src="{% static 'images/default-avatar.png' %}"
+                alt="Default avatar"
+                class="w-10 h-10 rounded-full object-cover border border-gray-300"
+              />
+              {% endif %}
+              <span class="text-gray-700 font-medium"
+                >{{ request.user.username|title }}</span
+              >
+            </div>
+          </div>
+        </header>
+        <!-- Dashboard Content -->
+        <main class="flex-1 overflow-y-auto p-6 bg-gray-50">
+          {% block content %}
+          <!-- Summary Cards -->
+          <section class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div
+              class="bg-white rounded-lg shadow p-5 flex items-center space-x-4"
+            >
+              <div class="p-3 bg-indigo-100 rounded-full">
+                <i class="fas fa-book-open text-indigo-600 text-2xl"></i>
+              </div>
+              <div>
+                <p class="text-gray-500">Total Recipes</p>
+                <p class="text-2xl font-semibold">{{ total_recipes }}</p>
+              </div>
+            </div>
+            <div
+              class="bg-white rounded-lg shadow p-5 flex items-center space-x-4"
+            >
+              <div class="p-3 bg-green-100 rounded-full">
+                <i class="fas fa-users text-green-600 text-2xl"></i>
+              </div>
+              <div>
+                <p class="text-gray-500">Active Users</p>
+                <p class="text-2xl font-semibold">{{ active_users }}</p>
+              </div>
+            </div>
+            <div
+              class="bg-white rounded-lg shadow p-5 flex items-center space-x-4"
+            >
+              <div class="p-3 bg-blue-100 rounded-full">
+                <i class="fas fa-user text-blue-600 text-2xl"></i>
+              </div>
+              <div>
+                <p class="text-gray-500">Total Users</p>
+                <p class="text-2xl font-semibold">{{ total_users }}</p>
+              </div>
+            </div>
+            <div
+              class="bg-white rounded-lg shadow p-5 flex items-center space-x-4"
+            >
+              <div class="p-3 bg-red-100 rounded-full">
+                <i
+                  class="fas fa-exclamation-triangle text-red-600 text-2xl"
+                ></i>
+              </div>
+              <div>
+                <p class="text-gray-500">Pending Reviews</p>
+                <p class="text-2xl font-semibold">{{ pending_reviews }}</p>
+              </div>
+            </div>
+          </section>
+          <!-- Recent Recipes -->
+          <section class="mb-12">
+            <h3 class="text-xl font-semibold mb-4">Recent Recipes</h3>
+            <div class="overflow-x-auto bg-white rounded-lg shadow">
+              <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-indigo-600 text-white">
+                  <tr>
+                    <th
+                      class="px-6 py-3 text-left text-sm font-semibold uppercase"
+                    >
+                      Recipe Name
+                    </th>
+                    <th
+                      class="px-6 py-3 text-left text-sm font-semibold uppercase"
+                    >
+                      Category
+                    </th>
+                    <th
+                      class="px-6 py-3 text-left text-sm font-semibold uppercase"
+                    >
+                      Author
+                    </th>
+                    <th
+                      class="px-6 py-3 text-left text-sm font-semibold uppercase"
+                    >
+                      Status
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                  {% for recipe in recent_recipes %}
+                  <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      {{ recipe.title }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      {{ recipe.category.name }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      {{ recipe.author.username }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      {% if recipe.status == "Approved" %}
+                      <span
+                        class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800"
+                        >Approved</span
+                      >
+                      {% elif recipe.status == "Pending" %}
+                      <span
+                        class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800"
+                        >Pending</span
+                      >
+                      {% else %}
+                      <span
+                        class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800"
+                        >{{ recipe.status }}</span
+                      >
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% empty %}
+                  <tr>
+                    <td colspan="4" class="px-6 py-4 text-center text-gray-500">
+                      No recent recipes found.
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <!-- Recent Users -->
+          <section class="mb-12">
+            <h3 class="text-xl font-semibold mb-4">Recent Users</h3>
+            <div class="overflow-x-auto bg-white rounded-lg shadow">
+              <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-indigo-600 text-white">
+                  <tr>
+                    <th
+                      class="px-6 py-3 text-left text-sm font-semibold uppercase"
+                    >
+                      Username
+                    </th>
+                    <th
+                      class="px-6 py-3 text-left text-sm font-semibold uppercase"
+                    >
+                      Email
+                    </th>
+                    <th
+                      class="px-6 py-3 text-left text-sm font-semibold uppercase"
+                    >
+                      Joined
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                  {% for user in recent_users %}
+                  <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      {{ user.username }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      {{ user.email }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      {{ user.date_joined|date:"M d, Y" }}
+                    </td>
+                  </tr>
+                  {% empty %}
+                  <tr>
+                    <td colspan="3" class="px-6 py-4 text-center text-gray-500">
+                      No recent users found.
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <!-- Analytics Section -->
+          <section id="analytics" class="mb-12">
+            <h3 class="text-xl font-semibold mb-4">Analytics Overview</h3>
+            <div class="grid md:grid-cols-2 gap-6">
+              <div class="bg-white rounded-lg shadow p-6">
+                <h4 class="font-semibold mb-3">
+                  Recipe Uploads (Last 30 Days)
+                </h4>
+                <canvas id="recipeChart" class="w-full h-64"></canvas>
+              </div>
+              <div class="bg-white rounded-lg shadow p-6">
+                <h4 class="font-semibold mb-3">User Signups (Last 30 Days)</h4>
+                <canvas id="userChart" class="w-full h-64"></canvas>
+              </div>
+            </div>
+          </section>
+        </main>
+        {% endblock %}
+      </div>
+    </div>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+      const recipeChart = new Chart(document.getElementById('recipeChart'), {
+        type: 'line',
+        data: {
+          labels: {{ recipe_chart_labels|safe }},
+          datasets: [{
+            label: 'Recipes Uploaded',
+            data: {{ recipe_chart_data|safe }},
+            borderColor: '#6366f1',
+            backgroundColor: 'rgba(99, 102, 241, 0.2)',
+            fill: true,
+            tension: 0.3,
+          }]
+        }
+      });
+      const userChart = new Chart(document.getElementById('userChart'), {
+        type: 'bar',
+        data: {
+          labels: {{ user_chart_labels|safe }},
+          datasets: [{
+            label: 'User Signups',
+            data: {{ user_chart_data|safe }},
+            backgroundColor: '#ec4899',
+          }]
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,185 @@
+{% extends 'landing.html' %}
+{% block content %}
+<div class="max-w-7xl mx-auto my-10 px-4">
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-6">
+    <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+      <i class="fas fa-utensils text-indigo-600"></i> My Recipes
+    </h2>
+    <a href="{% url 'add_recipe' %}" 
+       class="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-lg shadow hover:bg-indigo-700 transition flex items-center gap-2">
+       <i class="fas fa-plus-circle"></i> Add New Recipe
+    </a>
+  </div>
+
+  <!-- 🔍 Search + ↕ Sort Controls -->
+  <form method="get" class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <!-- Search -->
+    <div class="flex items-center w-full sm:w-1/2">
+      <input type="text" name="q" placeholder="Search recipes..." value="{{ query|default:'' }}"
+             class="w-full px-4 py-2 border rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+      {% if query %}
+        <a href="{% url 'my_recipes' %}" class="ml-2 text-gray-500 hover:text-red-500">
+          <i class="fas fa-times-circle"></i>
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Sort Controls -->
+    <div class="flex items-center gap-2">
+      <label class="text-sm text-gray-600">Sort by:</label>
+      <select name="sort" class="px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500">
+        <option value="created_at" {% if sort_by == "created_at" %}selected{% endif %}>Created Date</option>
+        <option value="title" {% if sort_by == "title" %}selected{% endif %}>Title</option>
+        <option value="cooking_time" {% if sort_by == "cooking_time" %}selected{% endif %}>Cooking Time</option>
+      </select>
+
+      <select name="order" class="px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500">
+        <option value="desc" {% if order == "desc" %}selected{% endif %}>Descending</option>
+        <option value="asc" {% if order == "asc" %}selected{% endif %}>Ascending</option>
+      </select>
+
+      <button type="submit" 
+              class="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-lg shadow hover:bg-indigo-700 transition">
+        Apply
+      </button>
+    </div>
+  </form>
+
+  <!-- ✅ Messages -->
+  {% if messages %}
+    <div class="mb-6 space-y-2">
+      {% for message in messages %}
+        <div class="p-3 rounded-lg text-sm
+            {% if message.tags == 'success' %} bg-green-100 text-green-700
+            {% elif message.tags == 'error' %} bg-red-100 text-red-700
+            {% else %} bg-gray-100 text-gray-700 {% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if recipes %}
+    <!-- 🟦 Grid of Recipes -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for recipe in recipes %}
+        <div class="bg-white shadow-md rounded-xl overflow-hidden hover:shadow-lg transition">
+          <!-- Image -->
+          {% if recipe.image %}
+            <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}" class="w-full h-40 object-cover">
+          {% else %}
+            <div class="w-full h-40 flex items-center justify-center bg-gray-100 text-gray-400">
+              <i class="fas fa-image text-2xl"></i>
+              <span class="ml-2 text-sm">No Image</span>
+            </div>
+          {% endif %}
+
+          <!-- Content -->
+          <div class="p-4">
+            <h3 class="font-semibold text-lg text-gray-800 truncate flex items-center gap-2">
+              <i class="fas fa-book-open text-indigo-500"></i> {{ recipe.title }}
+            </h3>
+            <p class="text-sm text-gray-500 mb-2 flex items-center gap-1">
+              <i class="fas fa-tag text-gray-400"></i> {{ recipe.category.name }}
+            </p>
+
+            <!-- Status -->
+            {% if recipe.status == "approved" %}
+              <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-700 rounded-full inline-flex items-center gap-1">
+                <i class="fas fa-check-circle"></i> Approved
+              </span>
+            {% elif recipe.status == "pending" %}
+              <span class="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-700 rounded-full inline-flex items-center gap-1">
+                <i class="fas fa-hourglass-half"></i> Pending
+              </span>
+            {% else %}
+              <span class="px-2 py-1 text-xs font-medium bg-red-100 text-red-700 rounded-full inline-flex items-center gap-1">
+                <i class="fas fa-times-circle"></i> Rejected
+              </span>
+            {% endif %}
+
+            <!-- Actions -->
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+              <!-- ✏️ Edit Button -->
+              <a href="{% url 'edit_recipe' recipe.pk %}"
+                class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg shadow hover:from-blue-600 hover:to-indigo-700 transform hover:scale-105 transition-all duration-200">
+                <i class="fas fa-edit"></i>
+                Edit Recipe
+              </a>
+
+              <!-- 🗑️ Delete Button -->
+              <a href="{% url 'delete_recipe' recipe.pk %}"
+                onclick="return confirm('Are you sure you want to delete this recipe?')"
+                class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-red-500 to-pink-600 rounded-lg shadow hover:from-red-600 hover:to-pink-700 transform hover:scale-105 transition-all duration-200">
+                <i class="fas fa-trash-alt"></i>
+                Delete Recipe
+              </a>
+
+              <!-- ⭐ View Reviews Button -->
+              <a href="{% url 'view_recipe_reviews' recipe.id %}"
+                class="flex items-center gap-2 px-4 py-2 text-sm font-medium border border-cyan-500 text-cyan-600 rounded-lg hover:bg-cyan-500 hover:text-white transform hover:scale-105 transition-all duration-200">
+                <i class="fas fa-star"></i>
+                View Reviews
+              </a>
+            </div>
+
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- 📄 Pagination -->
+    <div class="mt-10 flex justify-center">
+      <nav class="flex items-center space-x-1" aria-label="Pagination">
+        {% if recipes.has_previous %}
+          <a href="?page=1{% if query %}&q={{ query }}{% endif %}&sort={{ sort_by }}&order={{ order }}"
+             class="px-3 py-2 rounded-lg border bg-white text-sm text-gray-500 hover:bg-indigo-50 hover:text-indigo-600 transition">« First</a>
+          <a href="?page={{ recipes.previous_page_number }}{% if query %}&q={{ query }}{% endif %}&sort={{ sort_by }}&order={{ order }}"
+             class="px-3 py-2 rounded-lg border bg-white text-sm text-gray-500 hover:bg-indigo-50 hover:text-indigo-600 transition">‹ Prev</a>
+        {% else %}
+          <span class="px-3 py-2 rounded-lg border bg-gray-50 text-sm text-gray-300">« First</span>
+          <span class="px-3 py-2 rounded-lg border bg-gray-50 text-sm text-gray-300">‹ Prev</span>
+        {% endif %}
+
+        {% for num in recipes.paginator.page_range %}
+          {% if num >= recipes.number|add:"-2" and num <= recipes.number|add:"2" %}
+            {% if num == recipes.number %}
+              <span class="px-4 py-2 rounded-lg border border-indigo-500 bg-indigo-50 text-indigo-600 font-semibold shadow-sm">{{ num }}</span>
+            {% else %}
+              <a href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}&sort={{ sort_by }}&order={{ order }}"
+                 class="px-4 py-2 rounded-lg border bg-white text-sm text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 transition">{{ num }}</a>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+
+        {% if recipes.has_next %}
+          <a href="?page={{ recipes.next_page_number }}{% if query %}&q={{ query }}{% endif %}&sort={{ sort_by }}&order={{ order }}"
+             class="px-3 py-2 rounded-lg border bg-white text-sm text-gray-500 hover:bg-indigo-50 hover:text-indigo-600 transition">Next ›</a>
+          <a href="?page={{ recipes.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}&sort={{ sort_by }}&order={{ order }}"
+             class="px-3 py-2 rounded-lg border bg-white text-sm text-gray-500 hover:bg-indigo-50 hover:text-indigo-600 transition">Last »</a>
+        {% else %}
+          <span class="px-3 py-2 rounded-lg border bg-gray-50 text-sm text-gray-300">Next ›</span>
+          <span class="px-3 py-2 rounded-lg border bg-gray-50 text-sm text-gray-300">Last »</span>
+        {% endif %}
+      </nav>
+    </div>
+
+  {% else %}
+    <!-- Empty -->
+    <div class="text-center py-20 bg-white rounded-xl shadow">
+      <i class="fas fa-folder-open text-5xl text-gray-300 mb-4"></i>
+      <p class="text-gray-500 mb-4">😔 You haven’t added any recipes yet.</p>
+      <a href="{% url 'add_recipe' %}" 
+         class="px-5 py-3 bg-indigo-600 text-white text-sm font-semibold rounded-lg shadow hover:bg-indigo-700 transition flex items-center gap-2 justify-center w-fit mx-auto">
+         <i class="fas fa-plus-circle"></i> Add Your First Recipe
+      </a>
+    </div>
+    
+
+  {% endif %}
+</div>
+
+<!-- FontAwesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+{% endblock %}

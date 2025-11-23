@@ -1,0 +1,96 @@
+{% extends "landing.html" %}
+{% block title %}Signup{% endblock %}
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 p-6">
+  <div class="bg-white/20 backdrop-blur-lg shadow-2xl rounded-2xl w-full max-w-md p-8">
+    <!-- Header -->
+    <h2 class="text-3xl font-bold text-center text-white mb-2">Create Your Account</h2>
+    <p class="text-center text-gray-200 mb-6">Join us and start your journey today 🚀</p>
+
+    <!-- Signup Form -->
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+
+      <!-- Username -->
+      <div>
+        {{ form.username.errors }}
+        <input type="text" name="username" placeholder="Username" 
+          class="w-full px-4 py-3 rounded-xl bg-white/70 border border-gray-300 
+                 focus:outline-none focus:ring-2 focus:ring-indigo-400 
+                 text-gray-900 placeholder-gray-500"
+          value="{{ form.username.value|default:'' }}">
+      </div>
+
+      <!-- Email -->
+      <div>
+        {{ form.email.errors }}
+        <input type="email" name="email" placeholder="Email Address"
+          class="w-full px-4 py-3 rounded-xl bg-white/70 border border-gray-300 
+                 focus:outline-none focus:ring-2 focus:ring-indigo-400 
+                 text-gray-900 placeholder-gray-500"
+          value="{{ form.email.value|default:'' }}">
+      </div>
+
+      <!-- Role -->
+      <div>
+        {{ form.role.errors }}
+        <select name="role"
+          class="w-full px-4 py-3 rounded-xl bg-white/70 border border-gray-300 
+                 focus:outline-none focus:ring-2 focus:ring-indigo-400 
+                 text-gray-900 placeholder-gray-500">
+          {% for value, label in form.role.field.choices %}
+            <option value="{{ value }}" {% if form.role.value == value %}selected{% endif %}>
+              {{ label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Password -->
+      <div>
+        {{ form.password1.errors }}
+        <input type="password" name="password1" placeholder="Password"
+          class="w-full px-4 py-3 rounded-xl bg-white/70 border border-gray-300 
+                 focus:outline-none focus:ring-2 focus:ring-indigo-400 
+                 text-gray-900 placeholder-gray-500">
+      </div>
+
+      <!-- Confirm Password -->
+      <div>
+        {{ form.password2.errors }}
+        <input type="password" name="password2" placeholder="Confirm Password"
+          class="w-full px-4 py-3 rounded-xl bg-white/70 border border-gray-300 
+                 focus:outline-none focus:ring-2 focus:ring-indigo-400 
+                 text-gray-900 placeholder-gray-500">
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" 
+        class="w-full py-3 bg-indigo-600 text-white font-semibold rounded-xl shadow-md 
+               hover:bg-indigo-700 hover:scale-[1.02] transition duration-300">
+        Sign Up
+      </button>
+    </form>
+
+    <!-- Messages -->
+    {% if messages %}
+      <div class="mt-4 space-y-2">
+        {% for message in messages %}
+          <p class="text-center px-4 py-2 rounded-lg 
+            {% if message.tags == 'success' %} bg-green-500/80 text-white 
+            {% elif message.tags == 'error' %} bg-red-500/80 text-white 
+            {% else %} bg-gray-500/80 text-white {% endif %}">
+            {{ message }}
+          </p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- Footer -->
+    <p class="mt-6 text-center text-sm text-gray-200">
+      Already have an account? 
+      <a href="{% url 'login' %}" class="text-yellow-300 font-medium hover:underline">Login here</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

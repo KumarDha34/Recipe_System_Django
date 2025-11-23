@@ -1,0 +1,160 @@
+{% extends 'landing.html' %}
+{% block title %}Contributor Dashboard{% endblock%} 
+{% block content %}
+<!-- 🌟 Hero Section -->
+<section
+  class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl p-8 shadow-lg mb-8"
+>
+  <div class="flex justify-between items-center flex-wrap">
+    <div>
+      <h1 class="text-3xl font-bold mb-2">
+        Welcome back, {{ request.user.username }} 👋
+      </h1>
+      <p class="text-sm opacity-90">
+        Your creative recipes are inspiring food lovers everywhere!
+      </p>
+    </div>
+    <a
+      href="{% url 'add_recipe' %}"
+      class="bg-white text-indigo-700 font-semibold px-5 py-2 rounded-lg shadow hover:bg-gray-100 transition"
+    >
+      <i class="fas fa-plus-circle mr-2"></i> Add New Recipe
+    </a>
+  </div>
+</section>
+<!-- 📊 Stats Section -->
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-10">
+  <div
+    class="bg-white rounded-xl shadow p-5 text-center hover:shadow-md transition"
+  >
+    <i class="fas fa-utensils text-3xl text-indigo-600 mb-2"></i>
+    <h3 class="text-2xl font-bold text-gray-800">{{ total_recipes }}</h3>
+    <p class="text-gray-600 text-sm">Total Recipes</p>
+  </div>
+  <div
+    class="bg-white rounded-xl shadow p-5 text-center hover:shadow-md transition"
+  >
+    <i class="fas fa-check-circle text-3xl text-green-600 mb-2"></i>
+    <h3 class="text-2xl font-bold text-gray-800">{{ approved_count }}</h3>
+    <p class="text-gray-600 text-sm">Approved</p>
+  </div>
+  <div
+    class="bg-white rounded-xl shadow p-5 text-center hover:shadow-md transition"
+  >
+    <i class="fas fa-hourglass-half text-3xl text-yellow-500 mb-2"></i>
+    <h3 class="text-2xl font-bold text-gray-800">{{ pending_count }}</h3>
+    <p class="text-gray-600 text-sm">Pending</p>
+  </div>
+  <div
+    class="bg-white rounded-xl shadow p-5 text-center hover:shadow-md transition"
+  >
+    <i class="fas fa-times-circle text-3xl text-red-500 mb-2"></i>
+    <h3 class="text-2xl font-bold text-gray-800">{{ rejected_count }}</h3>
+    <p class="text-gray-600 text-sm">Rejected</p>
+  </div>
+  <div
+    class="bg-white rounded-xl shadow p-5 text-center hover:shadow-md transition"
+  >
+    <i class="fas fa-star text-3xl text-yellow-500 mb-2"></i>
+    <h3 class="text-2xl font-bold text-gray-800">
+      {{ average_rating|default:"0.0" }}
+    </h3>
+    <p class="text-gray-600 text-sm">Average Rating</p>
+  </div>
+  <div
+    class="bg-white rounded-xl shadow p-5 text-center hover:shadow-md transition"
+  >
+    <i class="fas fa-comments text-3xl text-blue-500 mb-2"></i>
+    <h3 class="text-2xl font-bold text-gray-800">{{ total_comments }}</h3>
+    <p class="text-gray-600 text-sm">Total Comments</p>
+  </div>
+</div>
+<!-- 🧾 Recent Recipes -->
+<div class="bg-white rounded-xl shadow p-6 mb-10">
+  <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
+    <i class="fas fa-list text-orange-500"></i> Recent Recipes
+  </h2>
+  {% if recent_recipes %}
+  <div class="overflow-x-auto">
+    <table class="min-w-full text-sm">
+      <thead class="bg-gray-100 text-gray-700">
+        <tr>
+          <th class="p-3 text-left">Title</th>
+          <th class="p-3 text-left">Status</th>
+          <th class="p-3 text-left">Rating</th>
+          <th class="p-3 text-left">Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for recipe in recent_recipes %}
+        <tr class="border-b hover:bg-gray-50 transition">
+          <td class="p-3 font-medium text-gray-800">{{ recipe.title }}</td>
+          <td class="p-3">
+            {% if recipe.status == 'Approved' %}
+            <span
+              class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-700"
+              >{{ recipe.status }}</span
+            >
+            {% elif recipe.status == 'Pending' %}
+            <span
+              class="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-700"
+              >{{ recipe.status }}</span
+            >
+            {% else %}
+            <span class="px-2 py-1 text-xs rounded-full bg-red-100 text-red-700"
+              >{{ recipe.status }}</span
+            >
+            {% endif %}
+          </td>
+          <td class="p-3 text-yellow-500">
+            ⭐ {{ recipe.average_rating|default:"0" }}
+          </td>
+          <td class="p-3 text-gray-600">
+            {{ recipe.created_at|date:"M d, Y" }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-gray-500 text-center">No recent recipes found.</p>
+  {% endif %}
+</div>
+<!-- 💬 Latest Comments -->
+<div class="bg-white rounded-xl shadow p-6">
+  <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
+    <i class="fas fa-comments text-indigo-500"></i> Latest Comments
+  </h2>
+  {% if recent_reviews %}
+  <div class="space-y-4">
+    {% for review in recent_reviews %}
+    <div class="flex gap-3 items-start border-b pb-3">
+      <img
+        src="https://ui-avatars.com/api/?name={{ review.user.username }}&background=random"
+        alt="{{ review.user.username }}"
+        class="w-10 h-10 rounded-full"
+      />
+      <div>
+        <p class="text-gray-800">
+          <strong>{{ review.user.username }}</strong> rated
+          <span class="text-yellow-500">{{ review.rating }}★</span> on
+          <a
+            href="{% url 'recipe_detail' review.recipe.id %}"
+            class="text-indigo-600 hover:underline"
+          >
+            {{ review.recipe.title }}
+          </a>
+        </p>
+        <p class="text-gray-600 text-sm">
+          {{ review.comment|truncatechars:100 }}
+        </p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-gray-500 text-center">No recent comments available.</p>
+  {% endif %}
+</div>
+{% endblock %}

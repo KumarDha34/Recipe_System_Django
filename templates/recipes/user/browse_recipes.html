@@ -1,0 +1,146 @@
+{% extends "landing.html" %}
+{% block content %}
+<div class="container mx-auto px-4 py-6">
+  <!-- Title -->
+  <h2 class="text-3xl font-bold mb-6 flex items-center gap-2 text-gray-800">
+    <i class="fas fa-utensils text-blue-600"></i> Browse Recipes
+  </h2>
+
+  <!-- Filters -->
+  <form method="get" class="bg-gray-50 p-4 rounded-lg shadow flex flex-wrap gap-3 mb-8 items-center">
+    <!-- Search -->
+    <div class="relative flex-1 min-w-[220px]">
+      <input type="text" name="q" value="{{ query }}" 
+        placeholder="Search recipes..."
+        class="border rounded-lg pl-10 pr-3 py-2 w-full focus:ring-2 focus:ring-blue-400"/>
+      <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+    </div>
+
+    <!-- Category -->
+    <div class="relative">
+      <select name="category" class="border rounded-lg px-3 py-2 pr-8 focus:ring-2 focus:ring-blue-400">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>
+            {{ cat.name }}
+          </option>
+        {% endfor %}
+      </select>
+      <i class="fas fa-list absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+    </div>
+
+    <!-- Sort -->
+    <div class="relative">
+      <select name="sort" class="border rounded-lg px-3 py-2 pr-8 focus:ring-2 focus:ring-blue-400">
+        <option value="created_at" {% if sort_by == "created_at" %}selected{% endif %}>Newest</option>
+        <option value="title" {% if sort_by == "title" %}selected{% endif %}>Title</option>
+        <option value="cooking_time" {% if sort_by == "cooking_time" %}selected{% endif %}>Cooking Time</option>
+      </select>
+      <i class="fas fa-sort-alpha-down absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+    </div>
+
+    <!-- Order -->
+    <div class="relative">
+      <select name="order" class="border rounded-lg px-3 py-2 pr-8 focus:ring-2 focus:ring-blue-400">
+        <option value="desc" {% if order == "desc" %}selected{% endif %}>Descending</option>
+        <option value="asc" {% if order == "asc" %}selected{% endif %}>Ascending</option>
+      </select>
+      <i class="fas fa-sort absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+    </div>
+
+    <!-- Apply -->
+    <button class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg flex items-center gap-2">
+      <i class="fas fa-filter"></i> Apply
+    </button>
+  </form>
+
+  <!-- Recipes Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for recipe in recipes %}
+    <div class="bg-white rounded-xl shadow hover:shadow-xl transition overflow-hidden relative">
+      <!-- Image -->
+      {% if recipe.image %}
+        <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}" 
+             class="w-full h-48 object-cover hover:scale-105 transition-transform duration-300">
+      {% else %}
+        <div class="w-full h-48 bg-gray-100 flex items-center justify-center text-gray-400">
+          <i class="fas fa-image text-4xl"></i>
+        </div>
+      {% endif %}
+
+      <!-- Content -->
+      <div class="p-5">
+        <!-- Title -->
+        <h3 class="font-semibold text-xl mb-2 text-gray-800">{{ recipe.title }}</h3>
+
+        <!-- Contributor -->
+        <div class="flex items-center gap-2 text-sm text-gray-500 mb-2">
+          <i class="fas fa-user-circle text-blue-500"></i>
+          <span>By {{ recipe.contributor.username }}</span>
+        </div>
+
+        <!-- Cooking Time -->
+        <div class="flex items-center gap-2 text-sm text-gray-600 mb-3">
+          <i class="fas fa-clock text-orange-500"></i>
+          <span>{{ recipe.cooking_time }} mins</span>
+        </div>
+
+        <!-- Category Badge -->
+        <span class="inline-block bg-blue-100 text-blue-600 text-xs font-medium px-3 py-1 rounded-full mb-3">
+          {{ recipe.category.name }}
+        </span>
+
+        <!-- Details Button -->
+        <a href="{% url 'recipe_detail' recipe.id %}" 
+           class="mt-2 inline-flex items-center gap-2 bg-blue-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-600">
+          <i class="fas fa-eye"></i> View Details
+        </a>
+      </div>
+    </div>
+    {% empty %}
+      <p class="col-span-full text-center text-gray-500">No recipes found.</p>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  <!-- Pagination -->
+<div class="mt-10 flex justify-center items-center gap-2">
+  {% if recipes.has_previous %}
+    <a href="?page=1" 
+       class="px-3 py-1 border rounded-lg hover:bg-blue-100 text-gray-700">&laquo; First</a>
+    <a href="?page={{ recipes.previous_page_number }}" 
+       class="px-3 py-1 border rounded-lg hover:bg-blue-100 text-gray-700">Prev</a>
+  {% endif %}
+
+  <!-- Page Numbers -->
+  {% for num in recipes.paginator.page_range %}
+    {% if num == recipes.number %}
+      <span class="px-3 py-1 bg-blue-600 text-white rounded-lg font-semibold">
+        {{ num }}
+      </span>
+    {% elif num >= recipes.number|add:"-2" and num <= recipes.number|add:"2" %}
+      <a href="?page={{ num }}" 
+         class="px-3 py-1 border rounded-lg hover:bg-blue-100 text-gray-700">
+        {{ num }}
+      </a>
+    {% elif num == 1 or num == recipes.paginator.num_pages %}
+      <a href="?page={{ num }}" 
+         class="px-3 py-1 border rounded-lg hover:bg-blue-100 text-gray-700">
+        {{ num }}
+      </a>
+      {% if num < recipes.number|add:"-2" or num > recipes.number|add:"2" %}
+        <span class="px-2">...</span>
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+
+  {% if recipes.has_next %}
+    <a href="?page={{ recipes.next_page_number }}" 
+       class="px-3 py-1 border rounded-lg hover:bg-blue-100 text-gray-700">Next</a>
+    <a href="?page={{ recipes.paginator.num_pages }}" 
+       class="px-3 py-1 border rounded-lg hover:bg-blue-100 text-gray-700">Last &raquo;</a>
+  {% endif %}
+</div>
+
+</div>
+{% endblock %}

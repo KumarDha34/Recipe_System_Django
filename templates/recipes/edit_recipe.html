@@ -1,0 +1,139 @@
+{% extends 'landing.html' %}
+{% load widget_tweaks %}
+{% block content %}
+<div class="max-w-4xl mx-auto my-10 p-8 bg-white rounded-2xl shadow-lg">
+
+  <!-- Page Header -->
+  <div class="flex items-center justify-between mb-6">
+    <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+      <i class="fas fa-edit text-blue-600"></i> Edit Recipe
+    </h2>
+    <a href="{% url 'my_recipes' %}" 
+       class="text-sm text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1">
+       <i class="fas fa-arrow-left"></i> Back to My Recipes
+    </a>
+  </div>
+
+  <!-- Show Success/Error Messages -->
+  {% if messages %}
+    <div class="mb-6 space-y-2">
+      {% for message in messages %}
+        <div class="p-3 rounded-lg text-sm
+            {% if message.tags == 'success' %} bg-green-100 text-green-700
+            {% elif message.tags == 'error' %} bg-red-100 text-red-700
+            {% else %} bg-gray-100 text-gray-700 {% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Form -->
+  <form method="post" enctype="multipart/form-data" class="space-y-6" novalidate>
+    {% csrf_token %}
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Title -->
+      <div class="col-span-2">
+        <label for="id_title" class="block text-sm font-medium text-gray-700">Recipe Title <span class="text-red-500">*</span></label>
+        {{ form.title|add_class:"w-full border border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 text-gray-800"|attr:"required:true" }}
+        {% for error in form.title.errors %}
+          <p class="text-sm text-red-500 mt-1">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <!-- Category -->
+      <div>
+        <label for="id_category" class="block text-sm font-medium text-gray-700">Category <span class="text-red-500">*</span></label>
+        {{ form.category|add_class:"w-full border border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 text-gray-800"|attr:"required:true" }}
+        {% for error in form.category.errors %}
+          <p class="text-sm text-red-500 mt-1">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <!-- Cooking Time -->
+      <div>
+        <label for="id_cooking_time" class="block text-sm font-medium text-gray-700">Cooking Time (in minutes) <span class="text-red-500">*</span></label>
+        {{ form.cooking_time|add_class:"w-full border border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 text-gray-800"|attr:"required:true min:1" }}
+        {% for error in form.cooking_time.errors %}
+          <p class="text-sm text-red-500 mt-1">{{ error }}</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Ingredients -->
+    <div>
+      <label for="id_ingredients" class="block text-sm font-medium text-gray-700">Ingredients <span class="text-red-500">*</span></label>
+      {{ form.ingredients|add_class:"w-full border border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 text-gray-800"|attr:"required:true" }}
+      <p class="text-xs text-gray-500 mt-1">List ingredients separated by commas</p>
+      {% for error in form.ingredients.errors %}
+        <p class="text-sm text-red-500 mt-1">{{ error }}</p>
+      {% endfor %}
+    </div>
+
+    <!-- Steps -->
+    <div>
+      <label for="id_steps" class="block text-sm font-medium text-gray-700">Steps <span class="text-red-500">*</span></label>
+      {{ form.steps|add_class:"w-full border border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 text-gray-800"|attr:"required:true" }}
+      <p class="text-xs text-gray-500 mt-1">Write instructions step by step</p>
+      {% for error in form.steps.errors %}
+        <p class="text-sm text-red-500 mt-1">{{ error }}</p>
+      {% endfor %}
+    </div>
+
+    <!-- Image Upload with Preview -->
+    <div>
+      <label for="id_image" class="block text-sm font-medium text-gray-700 mb-2">Update Recipe Image</label>
+      <div class="flex flex-col items-center justify-center w-full">
+        <!-- Show current image if available -->
+        {% if form.instance.image %}
+          <img src="{{ form.instance.image.url }}" alt="Current Recipe Image" class="mb-4 max-h-40 rounded-lg shadow">
+        {% endif %}
+
+        <label for="id_image" 
+               class="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer bg-gray-50 hover:bg-gray-100">
+          <i class="fas fa-cloud-upload-alt text-gray-400 text-2xl mb-2"></i>
+          <p class="text-sm text-gray-500">Click to upload or drag & drop (leave empty to keep current image)</p>
+          {{ form.image|add_class:"hidden" }}
+        </label>
+        {% for error in form.image.errors %}
+          <p class="text-sm text-red-500 mt-2">{{ error }}</p>
+        {% endfor %}
+        <!-- Image Preview -->
+        <img id="preview-image" class="mt-4 max-h-40 rounded-lg hidden" />
+      </div>
+    </div>
+
+    <!-- Submit Button -->
+    <div class="flex justify-center">
+      <button id="submit-btn" type="submit" 
+              class="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-400 to-blue-600 text-white font-semibold hover:from-blue-500 hover:to-blue-700 shadow-md transition flex items-center gap-2">
+        <span id="submit-text">Update Recipe</span>
+        <i id="loading-spinner" class="fas fa-spinner fa-spin hidden"></i>
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- JS for Image Preview & Submit Loading -->
+<script>
+  // Image Preview
+  document.getElementById('id_image').addEventListener('change', function (event) {
+    const [file] = event.target.files;
+    if (file) {
+      const preview = document.getElementById('preview-image');
+      preview.src = URL.createObjectURL(file);
+      preview.classList.remove('hidden');
+    }
+  });
+
+  // Loading spinner on submit
+  document.querySelector('form').addEventListener('submit', function () {
+    document.getElementById('submit-text').textContent = "Updating...";
+    document.getElementById('loading-spinner').classList.remove('hidden');
+  });
+</script>
+
+<!-- FontAwesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+{% endblock %}
